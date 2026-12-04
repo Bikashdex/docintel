@@ -1,0 +1,30 @@
+{
+  "name": "docintel",
+  "version": "1.0.0",
+  "description": "Document intelligence and search system - technical assignment for Fracaso Smart Tech",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node scripts/seed.js",
+    "seed:reset": "node scripts/seed.js --reset",
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage"
+  },
+  "keywords": [
+    "search",
+    "bm25",
+    "document-management",
+    "express",
+    "sqlite"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "express": "^4.22.3"
+  }
+}

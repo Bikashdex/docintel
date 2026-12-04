@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DocIntel — Document Intelligence &amp; Search</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">DI</div>
+          <div class="brand-text">
+            <h1>DocIntel</h1>
+            <p>Document intelligence &amp; search</p>
+          </div>
+        </div>
+        <nav class="view-tabs" aria-label="Views">
+          <button type="button" class="tab is-active" data-view="search" aria-current="page">
+            Search
+          </button>
+          <button type="button" class="tab" data-view="library">Documents</button>
+        </nav>
+      </header>
+
+      <main>
+        <section id="search-view" class="view">
+          <div class="hero">
+            <h2>Find the right document, fast</h2>
+            <p>Ranked keyword search, or ask a question in plain English.</p>
+          </div>
+
+          <form id="search-form" class="search-panel" novalidate>
+            <div class="mode-switch" role="group" aria-label="Search mode">
+              <button type="button" class="mode is-active" data-mode="keyword" aria-pressed="true">
+                Keyword search
+              </button>
+              <button type="button" class="mode" data-mode="question" aria-pressed="false">
+                Ask a question
+              </button>
+            </div>
+
+            <div class="search-controls">
+              <label class="sr-only" for="query-input">Search query</label>
+              <input
+                id="query-input"
+                name="q"
+                type="search"
+                autocomplete="off"
+                maxlength="500"
+                placeholder="Search documents, e.g. database indexing"
+              />
+              <label class="sr-only" for="category-select">Filter by category</label>
+              <select id="category-select">
+                <option value="">All categories</option>
+              </select>
+              <button type="submit" class="btn btn-primary" id="search-submit">Search</button>
+            </div>
+
+            <div class="examples" id="examples">
+              <span>Try:</span>
+              <button type="button" data-example="database design" data-mode="keyword">database design</button>
+              <button type="button" data-example="api security" data-mode="keyword">api security</button>
+              <button type="button" data-example="kubernetes" data-mode="keyword">kubernetes</button>
+              <button type="button" data-example="How does search relevance ranking work?" data-mode="question">
+                how does ranking work?
+              </button>
+              <button type="button" data-example="quantum canoe" data-mode="keyword">quantum canoe</button>
+            </div>
+
+            <p id="search-inline-error" class="inline-error" role="alert" hidden></p>
+          </form>
+
+          <div id="answer-panel" class="answer-panel" hidden></div>
+          <div id="result-meta" class="result-meta" aria-live="polite"></div>
+          <div id="results" class="results" aria-live="polite"></div>
+        </section>
+
+        <section id="library-view" class="view" hidden>
+          <div class="library-head">
+            <div>
+              <h2>Documents</h2>
+              <p id="library-count" class="subtle">Loading…</p>
+            </div>
+            <div class="library-actions">
+              <label class="sr-only" for="library-category">Filter by category</label>
+              <select id="library-category">
+                <option value="">All categories</option>
+              </select>
+              <button type="button" class="btn btn-primary" id="new-doc-btn">New document</button>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="library-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Updated</th>
+                  <th scope="col" class="actions-col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="library-body"></tbody>
+            </table>
+          </div>
+          <div id="library-empty" class="empty-state" hidden></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span id="footer-stats">Loading index…</span>
+        <span>Node.js · Express · SQLite · BM25</span>
+      </footer>
+    </div>
+
+    <dialog id="view-dialog" class="modal" aria-labelledby="view-title">
+      <div class="modal-head">
+        <div class="modal-title-group">
+          <span id="view-category" class="cat-chip"></span>
+          <h2 id="view-title"></h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Close document">×</button>
+      </div>
+      <p class="modal-meta" id="view-meta"></p>
+      <p class="modal-desc" id="view-description"></p>
+      <div class="modal-content" id="view-content"></div>
+      <div class="modal-foot">
+        <span class="subtle mono" id="view-id"></span>
+        <button type="button" class="btn" data-close-dialog>Close</button>
+      </div>
+    </dialog>
+
+    <dialog id="editor-dialog" class="modal editor-modal" aria-labelledby="editor-title">
+      <form id="doc-form" novalidate>
+        <div class="modal-head">
+          <h2 id="editor-title">New document</h2>
+          <button type="button" class="icon-btn" data-close-dialog aria-label="Close editor">×</button>
+        </div>
+
+        <div id="form-errors" class="form-errors" role="alert" hidden></div>
+
+        <label class="field">
+          <span>Name</span>
+          <input id="f-name" name="name" maxlength="120" required />
+          <small>3–120 characters, must be unique.</small>
+          <span class="field-error" data-error-for="name"></span>
+        </label>
+
+        <label class="field">
+          <span>Category</span>
+          <input id="f-category" name="category" list="category-options" maxlength="50" required />
+          <small>2–50 characters. Existing categories are suggested.</small>
+          <span class="field-error" data-error-for="category"></span>
+        </label>
+
+        <label class="field">
+          <span>Description</span>
+          <textarea id="f-description" name="description" rows="3" maxlength="600" required></textarea>
+          <small>A short summary shown in search results (10–600 characters).</small>
+          <span class="field-error" data-error-for="description"></span>
+        </label>
+
+        <label class="field">
+          <span>Content</span>
+          <textarea id="f-content" name="content" rows="9" maxlength="20000" required></textarea>
+          <small>Plain text. Line breaks are preserved (20–20,000 characters).</small>
+          <span class="field-error" data-error-for="content"></span>
+        </label>
+
+        <datalist id="category-options"></datalist>
+
+        <div class="modal-foot">
+          <span class="subtle">Fields are validated by the API before saving.</span>
+          <div class="foot-actions">
+            <button type="button" class="btn" data-close-dialog>Cancel</button>
+            <button type="submit" class="btn btn-primary" id="save-doc-btn">Save document</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

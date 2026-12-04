@@ -1,6 +1,6 @@
 # DocIntel — Document Intelligence & Search
 
-A small, complete document management and retrieval system built for the Fracaso Smart Tech
+A small, complete document management and retrieval system.
 technical assignment. It stores documents in SQLite, exposes a CRUD + search REST API, ranks
 results with a hand-written **BM25** engine, answers natural-language questions with
 **explainable relevance reasoning**, and ships a zero-build browser UI.
